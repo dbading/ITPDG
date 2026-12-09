@@ -7,11 +7,14 @@
 		<title>Startseite | Mathematik interaktiv</title>
 		<link rel="stylesheet" href="styles.css">
 	</head>
-	<body>
+	<body class="home">
 		<header class="nav">
 			<div class="shell">
 				<a class="brand" href="index.html">d<span>.</span>bading</a>
-				<a class="navlink" href="index.html">Startseite ↗</a>
+				<nav class="home-links" aria-label="Hauptnavigation">
+					<a class="navlink" href="#tutorien">Tutorien</a>
+					<a class="navlink" href="#themen">Themen</a>
+				</nav>
 			</div>
 		</header>
 
@@ -20,14 +23,44 @@
 				<div class="eyebrow">Interaktive Mathematik</div>
 				<h1>Mathematik wird verständlicher, wenn man sie bewegt.</h1>
 				<p>
-					Entdecke mathematische Ideen durch interaktive Visualisierungen. Wähle ein Gebiet und experimentiere direkt im Browser mit den Parametern.
+					Experimentiere mit den Animationen aus den Tutorien oder entdecke ein Themengebiet.
 				</p>
 			</section>
 
-			<section>
+			<section id="tutorien" aria-labelledby="tutorien-heading">
 				<div class="section-header">
-					<h2>Themengebiete</h2>
-					<small>Weitere Animationen folgen</small>
+					<h2 id="tutorien-heading">Tutoriumsaufgaben</h2>
+				</div>
+				<div class="tutorial-grid">
+					<a class="card tutorial-card" href="Differentialgleichungen/aufgabe25.html" aria-labelledby="task25-label task25-title">
+						<div class="tutorial-copy">
+							<span class="tutorial-label" id="task25-label">Tutorium 7 · Aufgabe 25</span>
+							<h3 id="task25-title">Zufuhr und Zerfall</h3>
+							<p>Verändere Zufuhr und Zerfall und sieh, wie sich die Menge an Cäsium-137 ihrem Gleichgewicht nähert.</p>
+							<span class="more">Animation öffnen <span aria-hidden="true">→</span></span>
+						</div>
+						<div class="tutorial-preview">
+							<canvas id="preview-decay" width="360" height="288" aria-hidden="true"></canvas>
+						</div>
+					</a>
+
+					<a class="card tutorial-card logistic-card" href="Differentialgleichungen/aufgabe28.html" aria-labelledby="task28-label task28-title">
+						<div class="tutorial-copy">
+							<span class="tutorial-label" id="task28-label">Tutorium 8 · Aufgabe 28</span>
+							<h3 id="task28-title">Logistisches Wachstum</h3>
+							<p>Beobachte, wie eine Population wächst und sich bei begrenzten Ressourcen ihrer Kapazitätsgrenze nähert.</p>
+							<span class="more">Animation öffnen <span aria-hidden="true">→</span></span>
+						</div>
+						<div class="tutorial-preview">
+							<canvas id="preview-logistic" width="360" height="288" aria-hidden="true"></canvas>
+						</div>
+					</a>
+				</div>
+			</section>
+
+			<section id="themen" class="home-topics" aria-labelledby="topics-heading">
+				<div class="section-header">
+					<h2 id="topics-heading">Themengebiete</h2>
 				</div>
 
 				<div class="grid">
@@ -58,5 +91,51 @@
 		<footer class="footer">
 			<div class="shell">Mathematik interaktiv · Python-generierte Animationen · GitHub Pages</div>
 		</footer>
+
+		<script>
+			function drawPreview(id, series) {
+				const canvas = document.getElementById(id);
+				const context = canvas.getContext("2d");
+				if (!context) return;
+				const color = getComputedStyle(canvas).color;
+				context.scale(2, 2);
+				const left = 18;
+				const right = 162;
+				const bottom = 115;
+				const x = t => left + t * (right - left);
+				const y = amount => bottom - 82 * amount;
+
+				function line(points, stroke, width, dash = []) {
+					context.beginPath();
+					context.lineWidth = width;
+					context.strokeStyle = stroke;
+					context.setLineDash(dash);
+					context.moveTo(...points[0]);
+					for (const point of points.slice(1)) context.lineTo(...point);
+					context.stroke();
+				}
+
+				line([[left, 12], [left, bottom], [right, bottom]], "#bcc9db", 1);
+				line([[left, y(1)], [right, y(1)]], "#78889f", 1, [4, 4]);
+				line([[left, y(0.5)], [right, y(0.5)]], "#dbe4ef", 1);
+				for (const curve of series) {
+					const points = Array.from({ length: 49 }, (_, i) => {
+						const t = i / 48;
+						return [x(t), y(curve(t))];
+					});
+					line(points, color, 2.5);
+					context.beginPath();
+					context.arc(...points[0], 3.2, 0, 2 * Math.PI);
+					context.fillStyle = color;
+					context.fill();
+				}
+			}
+
+			drawPreview("preview-decay", [
+				t => 1 - 0.88 * Math.exp(-4.6 * t),
+				t => 1 + 0.24 * Math.exp(-4.6 * t),
+			]);
+			drawPreview("preview-logistic", [t => 1 / (1 + 11 * Math.exp(-7 * t))]);
+		</script>
 	</body>
 </html>
